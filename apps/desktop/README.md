@@ -599,24 +599,123 @@ casa, terminal abre por `Ctrl+\``, comando cria arquivo e **a lista se atualiza 
 acentos idênticos, `cd sub` navega os dois lados, REPL barrado antes de rodar, histórico na
 seta, PARAR encerra em 0,5 s, terminal não cobre a lista, 0 erro de página.
 
+### As sete frentes — 2026-08-21
+
+#### 1. Três medidores que afirmavam sem medir
+
+Este arquivo já escrevia, em `Hud.tsx`, que *um medidor que não mede é pior que um ausente,
+porque ele afirma*. E fazia exatamente isso em três lugares:
+
+| o que dizia | o que era | agora |
+| --- | --- | --- |
+| `ATIVIDADE 81%` + sparkline | dezesseis constantes literais em `telemetry.ts`, terminando em `0.81`. Dizia 81% em qualquer máquina, para sempre | % dos projetos mexidos nos últimos 7 dias, e a curva é arquivos por dia nos últimos 16, normalizada pelo pico |
+| `SISTEMA · ONLINE` | texto cravado. Seguia garantindo que estava tudo bem com o host morto | consulta o host a cada 4 s: ONLINE / LENDO / SEM HOST / NAVEGADOR |
+| `VER TODAS` | botão `disabled` — promessa de uma tela que não existia | expande o feed, e some quando não há o que expandir |
+| `FLUXO DE DADOS: 10400 MB/s` | `dataRate` nunca foi I/O; a unidade era invenção | virou **ONDE ESTÁ O TRABALHO**, com contagem real de arquivos e a barra relativa |
+
+Sem dado, a atividade mostra `—` e não `0%`: zero **afirma** que nada foi mexido, que é
+diferente de não saber.
+
+#### 2. A busca parava na cidade
+
+`Ctrl+K` casava só nome, e o resultado levava a câmera até o prédio 3D — você achava o
+arquivo e ganhava um prédio. Agora casa **nome e caminho** (procurar `10-projetos` é tão
+legítimo quanto `main.tsx`), mostra o caminho no resultado, e o botão PASTA abre a sessão de
+arquivos na pasta onde ele mora.
+
+#### 3. O gargalo: a classificação saiu da thread da interface
+
+Três mudanças que se somam, na ordem em que resolvem:
+
+1. **Classificação incremental** (`VolumeIncremental` em `classify.ts`). A árvore de
+   diretórios sobrevive entre lotes e os totais são somados na descida — `close()` deixou de
+   existir. Antes, cada um dos 322 lotes do `C:` remontava os 826 mil arquivos do zero.
+2. **Worker** (`workers/indexador.ts`). Ele é dono do `EventSource`, da árvore e do corte de
+   cidade, e devolve o mundo **já classificado**. Mandar a lista crua só mudaria o lugar onde
+   a interface trava.
+3. **Geometria memoizada por assinatura de forma** (`city.shape`). Cada lote produzia arrays
+   novos, então `useMemo(..., [city.nodes])` via identidade e as 179 cidades refaziam a
+   geometria fundida a cada segundo. Agora só a que cresceu paga.
+
+Mais o **cache do mundo classificado** (`/api/cache`): a próxima abertura mostra a cidade de
+ontem em 490 ms e a varredura corrige por trás. ⚠️ Isso **não** acelera a varredura — sem o
+journal de mudanças do NTFS, percorrer o diretório custa o que custa.
+
+| medida | antes | depois |
+| --- | --- | --- |
+| travadas > 300 ms durante a indexação | 84 | **9** |
+| travadas > 1 s | 65 | **3** |
+| quando | espalhadas pela varredura toda | só nos 12 s iniciais, construindo o mundo |
+| indexação completa dos 3 volumes | não terminou em 10 min | **44 s** (713.225 arquivos) |
+| abertura seguinte | revarria tudo | **490 ms** |
+
+> **Como isso foi medido, já que a bancada roda em renderização por software:** com um
+> batimento de `setInterval(100ms)`, que é independente do renderizador. Se a thread principal
+> travar 1,4 s classificando, o intervalo não dispara e o buraco aparece. FPS aqui mediria o
+> SwiftShader, não o app.
+
+#### 4. Tamanho de pasta
+
+A coluna TAMANHO mostrava `—` para toda pasta. Rota `/api/size` com **orçamento de 1,5 s**:
+o que não deu tempo volta marcado como incompleto e aparece com `+`. Um parcial exibido como
+total seria pior que não medir. Botão TAMANHOS mede as visíveis **uma de cada vez** — todas
+juntas viram tempestade de varreduras concorrentes no mesmo disco.
+
+#### 5. Seleção múltipla e mover arrastando
+
+Ctrl alterna, Shift estende da âncora, e as ações valem para a seleção inteira — em série,
+porque dez exclusões simultâneas devolvem um erro genérico e uma de cada vez diz qual falhou.
+Arrastar solta em pasta **ou em migalha** (é como se move para cima na árvore). Renomear é o
+único que não vale em lote: dois arquivos não podem receber o mesmo nome.
+
+Basta **um** item protegido na seleção para pedir confirmação — a alternativa seria apagar
+nove e parar no décimo, com metade feita.
+
+#### 6. Terminal
+
+Detecta o **PowerShell 7** e prefere quando existe (escreve UTF-8 e resolve o limite da
+cp850); com o 5.1 avisa o que se perde. Caminho impresso pelo comando virou **clicável** —
+é o que liga o texto de volta ao espaço. E a ficha da cidade ganhou um botão `>_` que abre o
+terminal na raiz do projeto, direto do mapa.
+
+#### 7. Vigia de sistema de arquivos
+
+`ReadDirectoryChangesW` por `ctypes`, um por volume, com agrupamento de 600 ms. A pasta aberta
+recarrega sozinha quando alguém mexe nela por fora — um editor, um `git pull`, um download.
+**Não** reindexa sozinho: a varredura custa 44 s e dispará-la porque um log mudou seria trocar
+um problema por outro.
+
+**Três defeitos meus, os três achados pela bancada e não por leitura:**
+
+| defeito | causa |
+| --- | --- |
+| o vigia não via nada dentro de `Temp` | herdou a lista de exclusão da VARREDURA, que ignora `temp`. São perguntas diferentes: a varredura pergunta "vale virar cidade?", o vigia pergunta "alguém pode estar olhando isto agora?". Virou lista própria, só com os lugares que geram enxurrada |
+| o vigia apagava os tamanhos já medidos | `carregar()` limpava o mapa a cada releitura, e o vigia relê a cada mudança no disco — um número que custou segundos sumia porque alguém salvou um arquivo ali. Agora só limpa quando a PASTA muda |
+| o vigia não ligava sem indexar | estava amarrado a `fromDisk`, mas a sessão de arquivos navega por caminho digitado sem indexar nada. Listar volumes é instantâneo; passou a bastar isso |
+
+E um quarto, no `ctypes`: `CreateFileW` sem `restype` declarado devolve `int` de 32 bits, e um
+HANDLE de 64 bits chega **truncado**. Falha intermitente por natureza — só aparece quando o
+sistema entrega um handle alto, e o sintoma seria "o vigia parou de funcionar hoje".
+
 ## Pendente
 
-- "VER TODAS" da atividade não abre nada
-- REDE e a sparkline seguem estáticos (CPU/RAM/DISCO agora são reais)
-- Mover arquivo (arrastar de uma cidade para outra) não existe — só renomear no lugar
-- **A varredura completa dos 3 discos nunca rodou até o fim** — interrompida em 420 mil
-  arquivos. `A:` (biblioteca Steam) sozinho passa de 2 min; `B:` leva 0,7s. Falta medir o
-  total e ver se a interface aguenta o mundo resultante.
-- Cache em disco: toda abertura revarre tudo. Precisa de SQLite + mtime da pasta.
-- Watcher: a cidade não reage a arquivo criado depois da varredura (só o botão de reindexar).
-- **O backend Rust nunca foi compilado** — bloqueado pelo Smart App Control (ver acima).
+Metade desta lista foi fechada em 21/08 (ver "As sete frentes"). O que sobrou:
+
+- **O backend Rust nunca foi compilado** — bloqueado pelo Smart App Control desta máquina.
   Numa máquina sem o bloqueio, espere ajustes de versão de crate (`sysinfo 0.32`) na primeira
   compilação.
 - **As naves nunca foram vistas rodando na janela nativa** — a bancada roda em renderizador
-  por software; que elas se movem e custam ~1 draw call está medido, que ficam bonitas na GPU
-  real não.
-- Cache em disco: hoje toda abertura do app revarre tudo. Precisa de SQLite + mtime da pasta.
-- Watcher de filesystem: a cidade não reage a arquivo criado depois da varredura.
-- LOD por distância: com muitos volumes, cidades distantes ainda custam 2 draw calls cada.
-- `reveal_in_explorer` está implementado no Rust mas não tem gatilho no HUD.: implementar contra os tipos de `indexing.ts`
-- Reindexação em runtime: hoje o mundo é montado uma vez no módulo
+  por software. Que elas se movem e custam ~1 draw call está medido; que ficam bonitas na GPU
+  real, não.
+- **LOD por distância.** Com muitos volumes, cidade distante ainda custa o mesmo que a de
+  perto. É o próximo gargalo depois do que foi resolvido nesta rodada: as travadas que
+  sobraram estão todas na construção inicial do mundo.
+- **Desfazer o renomear.** A lixeira é a rede de segurança do apagar; renomear não tem
+  nenhuma.
+- **Ordenar clicando no cabeçalho.** As colunas existem e não são clicáveis; a ordenação mora
+  num `select` separado.
+- **Regras de classe editáveis** por um `classes.json` — hoje o vocabulário é palpite meu
+  sobre um Windows típico, e a Lei II pede que dedução vire fato declarado quando o usuário
+  puder declarar.
+- **PowerShell 7 não está instalado aqui**, então a saída sem perda de caractere fora da
+  cp850 **NÃO FOI POSSÍVEL VALIDAR** — só o caminho de detecção foi.

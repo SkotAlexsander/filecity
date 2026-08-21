@@ -3,10 +3,37 @@
 > Escrito em 21/08/2026, depois de instrumentar o app contra os discos reais desta máquina.
 > Tudo que tem número aqui foi **medido**. O que não foi, está marcado como tal.
 >
-> **Atualizado na mesma data:** entraram o **terminal na pasta aberta** e a **reorganização da
-> tela de projetos** (fixados, recentes, agrupamento por classe/volume, ficha com caminho,
-> tamanho e data). Os itens 3.3 e 3.4 abaixo ganharam nota; o resto da ordem não mudou —
-> nada do que entrou toca o gargalo de CPU, que segue sendo o item 2.1.
+> **Fechado em 21/08/2026 — as sete frentes foram feitas.** Este documento vira histórico do
+> raciocínio: o que estava aqui como plano está no ar, e o que restou mudou de ordem.
+>
+> | item | estado |
+> | --- | --- |
+> | 2.1 classificação fora da thread principal | feito — Web Worker |
+> | 2.2 classificação incremental | feito — `VolumeIncremental` |
+> | 2.3 cache com `mtime` | feito de outro jeito: cache do **mundo classificado**, não da lista crua. Ver a nota abaixo |
+> | 2.4 geometria só do que mudou | feito — assinatura `city.shape` |
+> | 2.5 adiar o `postprocessing` | **não feito** — sobrou como o item mais barato ainda aberto |
+> | 3.1 tamanho de pasta | feito — `/api/size` com orçamento de 1,5 s |
+> | 3.2 mapa de espaço por classe | **não feito** |
+> | 3.3 seleção múltipla e lote | feito |
+> | 3.4 mover arquivo | feito — arrastar para pasta ou migalha |
+> | 3.5 busca recursiva | parcial: a busca do topo casa caminho, mas ainda olha o índice |
+> | 3.6 ordenar pelo cabeçalho | **não feito** |
+> | 3.7 desfazer o renomear | **não feito** |
+> | 3.8 regras de classe editáveis | **não feito** |
+> | 4.1 watcher | feito — `ReadDirectoryChangesW` |
+> | 4.2 bairros por classe | **não feito** |
+> | 5.1 PowerShell 7 | feito na detecção; ⚠️ **não validado**, o 7 não está instalado aqui |
+> | 5.1 caminho clicável no terminal | feito |
+> | 5.1 terminal na cidade | feito — botão `>_` na ficha |
+>
+> **Sobre o 2.3, que mudou de forma:** a ideia era diferenciar por `mtime` para pular a
+> varredura. Não dá — `os.scandir` já entrega o `stat` de graça no Windows, então o custo é
+> percorrer o diretório, e pular isso exigiria o journal de mudanças do NTFS. O que o cache
+> resolve é a **espera**: a cidade de ontem aparece em 490 ms e a varredura corrige por trás.
+>
+> **Resultado medido:** travadas de interface acima de 1 s durante a indexação caíram de **65
+> para 3**, e a varredura completa dos três volumes passou a terminar em **44 s**.
 
 ---
 
