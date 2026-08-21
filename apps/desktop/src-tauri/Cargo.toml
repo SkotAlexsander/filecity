@@ -1,0 +1,27 @@
+[package]
+name = "filecity"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.77"
+
+[lib]
+name = "filecity_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# Listagem de volumes com capacidade e espaço livre. Multiplataforma, sem depender da API do
+# Windows diretamente — o que mantém o mesmo código compilando em macOS e Linux depois.
+sysinfo = "0.32"
+
+[profile.release]
+# Varredura de disco é limitada por I/O, mas a classificação não: vale otimizar.
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true

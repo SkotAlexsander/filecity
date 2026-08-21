@@ -1,0 +1,10 @@
+# Host do FileCity. Duas dependências, e só.
+#
+# flask     — serve o app e as rotas de disco (HTTP + SSE no mesmo processo)
+# pywebview — abre a janela nativa; no Windows usa o WebView2, que já vem no sistema
+#
+# Nada de pandas, nada de numpy. Ler diretório e chamar a API do Windows é trabalho de
+# `os.scandir` e `ctypes`, ambos da biblioteca padrão — e cada dependência a mais é uma
+# chance a mais de o app não abrir na máquina de outra pessoa.
+flask>=3.0
+pywebview>=5.0

@@ -1,0 +1,10 @@
+node_modules
+dist
+dist-ssr
+*.local
+
+# Saída de compilação do Rust — 58 MB de artefato regenerável
+src-tauri/target
+
+# Cache do host Python
+host/__pycache__

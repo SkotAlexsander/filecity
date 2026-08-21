@@ -1,0 +1,2301 @@
+/* Design system (docs/33) — reformulado junto com a cena.
+   O HUD deixa de ser "painel cinza sobre 3D" e passa a ser vidro escuro com borda acesa, para
+   pertencer ao mesmo mundo da cena. Cor de acento continua vindo só da Lei X. */
+
+:root {
+  --void: #04070c;
+  --cyan: #22d3ee;
+  --cyan-dim: #0e7490;
+  --amber: #ff8c1a;
+  --green: #4ade80;
+  --red: #f43f5e;
+  --ink: #cfe9f2;
+  --muted: #5d7b8a;
+  --faint: #2f4a58;
+  --glass: rgba(5, 14, 22, 0.78);
+  --glass-solid: rgba(4, 10, 17, 0.94);
+  --edge: rgba(34, 211, 238, 0.2);
+  --edge-hot: rgba(34, 211, 238, 0.55);
+  --mono: ui-monospace, 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+}
+
+.app-root {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* A raiz do HUD cobre a tela inteira mas é transparente ao ponteiro. Cada controle real
+   reativa pointer-events. Sem isso, os painéis nas bordas roubariam o arraste da câmera. */
+.hud-root {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  font-family: var(--mono);
+  color: var(--ink);
+  font-size: 12px;
+  letter-spacing: 0.05em;
+}
+
+.hud-root button,
+.hud-root input {
+  font: inherit;
+  letter-spacing: inherit;
+  pointer-events: auto;
+}
+
+/* ---------- cartões ---------- */
+
+.hud-card {
+  padding: 13px 15px;
+  background: var(--glass);
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  backdrop-filter: blur(10px);
+  /* Halo externo amarra o painel à luz da cena em vez de flutuar como caixa de diálogo. */
+  box-shadow: 0 0 24px rgba(34, 211, 238, 0.07), inset 0 0 24px rgba(34, 211, 238, 0.025);
+}
+
+.hud-card-title {
+  margin: 0 0 11px;
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  color: var(--cyan);
+}
+
+.hud-button {
+  width: 100%;
+  margin-top: 12px;
+  padding: 7px 0;
+  font-size: 9.5px;
+  letter-spacing: 0.2em;
+  color: var(--ink);
+  background: rgba(34, 211, 238, 0.06);
+  border: 1px solid var(--edge);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.hud-button:disabled {
+  color: var(--faint);
+  cursor: not-allowed;
+}
+
+/* ---------- topo ---------- */
+
+.hud-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: grid;
+  grid-template-columns: 1fr minmax(280px, 520px) 1fr;
+  align-items: center;
+  gap: 24px;
+  padding: 16px 26px;
+}
+
+.hud-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.hud-brand-mark {
+  color: var(--cyan);
+  filter: drop-shadow(0 0 6px rgba(34, 211, 238, 0.5));
+}
+
+.hud-brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.hud-brand-name {
+  font-size: 18px;
+  letter-spacing: 0.3em;
+}
+
+.hud-brand-sub {
+  font-size: 8.5px;
+  letter-spacing: 0.32em;
+  color: var(--muted);
+}
+
+.hud-search-wrap {
+  position: relative;
+}
+
+.hud-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: var(--glass);
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  backdrop-filter: blur(10px);
+}
+
+.hud-search:focus-within {
+  border-color: var(--edge-hot);
+  box-shadow: 0 0 18px rgba(34, 211, 238, 0.14);
+}
+
+.hud-search-icon {
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.hud-search-input {
+  flex: 1;
+  min-width: 0;
+  font-size: 11.5px;
+  color: var(--ink);
+  background: transparent;
+  border: none;
+  outline: none;
+}
+
+.hud-search-input::placeholder {
+  color: var(--muted);
+}
+
+.hud-kbd {
+  flex-shrink: 0;
+  padding: 3px 7px;
+  font-size: 8.5px;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  border: 1px solid var(--faint);
+  border-radius: 3px;
+}
+
+.hud-results {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 5px;
+  list-style: none;
+  background: var(--glass-solid);
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.6);
+}
+
+.hud-results button {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 7px 9px;
+  text-align: left;
+  color: var(--ink);
+  background: transparent;
+  border: none;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.hud-results button:hover {
+  background: rgba(34, 211, 238, 0.1);
+}
+
+.hud-result-label {
+  font-size: 11.5px;
+}
+
+.hud-result-context {
+  font-size: 8.5px;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.hud-stats {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 26px;
+}
+
+.hud-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+.hud-stat-label {
+  font-size: 8.5px;
+  letter-spacing: 0.2em;
+  color: var(--muted);
+}
+
+.hud-stat-value {
+  font-size: 15px;
+  color: var(--cyan);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hud-stat-sub {
+  font-size: 8.5px;
+  font-style: normal;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
+.hud-online {
+  font-size: 12px;
+  color: var(--green);
+  letter-spacing: 0.14em;
+}
+
+.hud-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+}
+
+.hud-spark {
+  color: var(--cyan);
+  opacity: 0.75;
+}
+
+/* ---------- barra lateral ---------- */
+
+.hud-sidebar {
+  position: absolute;
+  top: 50%;
+  left: 18px;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.hud-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 168px;
+  padding: 10px 12px;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.hud-nav-item:hover:not(:disabled) {
+  color: var(--ink);
+  background: rgba(34, 211, 238, 0.05);
+}
+
+.hud-nav-item[data-active='true'] {
+  color: var(--cyan);
+  background: rgba(34, 211, 238, 0.09);
+  border-color: var(--edge);
+  box-shadow: inset 2px 0 0 var(--cyan), 0 0 20px rgba(34, 211, 238, 0.08);
+}
+
+.hud-nav-item:disabled {
+  color: var(--faint);
+  cursor: not-allowed;
+}
+
+.hud-nav-icon {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.hud-nav-label {
+  font-size: 10px;
+  letter-spacing: 0.16em;
+}
+
+/* ---------- colunas ---------- */
+
+.hud-column {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 232px;
+}
+
+.hud-column-right {
+  top: 84px;
+  right: 22px;
+  max-height: calc(100vh - 120px);
+  /* A COLUNA não rola: os painéis dentro dela é que encolhem.
+     Antes era `overflow-y: auto` na coluna, e o resultado com disco real (179 projetos numa
+     janela de 829px) era a LEGENDA inteira empurrada para FORA da tela e a ATIVIDADE cortada
+     no topo — a coluna rolava, mas nada dizia isso, então os painéis pareciam quebrados.
+     Com os painéis compartilhando a altura e cada lista rolando por dentro, todos continuam
+     visíveis e legíveis por menor que seja a janela. */
+  overflow: hidden;
+  pointer-events: auto;
+}
+
+.hud-column-right > .hud-card {
+  display: flex;
+  flex-direction: column;
+  /* Sem `min-height: 0` um item de flex se recusa a encolher abaixo do conteúdo — é o padrão
+     do CSS e a causa mais comum de "a última coisa da coluna some". */
+  min-height: 0;
+}
+
+/* As listas cedem espaço primeiro; título e botão do painel são fixos. */
+.hud-column-right .hud-feed,
+.hud-column-right .hud-flow,
+.hud-column-right .hud-legend-corpo {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+/* A legenda é referência, não conteúdo vivo: cede espaço antes das outras — mas até um piso.
+   Encolhida a uma linha só ela deixa de ensinar qualquer coisa e vira ruído ocupando altura;
+   com o piso, mostra algumas entradas e rola por dentro. */
+.hud-column-right > .hud-card:last-child {
+  flex-shrink: 3;
+}
+
+.hud-column-right .hud-legend-corpo {
+  min-height: 68px;
+}
+
+.hud-column-left {
+  bottom: 22px;
+  /* DEPOIS da barra lateral (18px + 168px de largura), não por cima dela.
+     Enquanto esta coluna só tinha o painel do sistema ela era baixa e passava longe do menu,
+     que é centrado na vertical — a sobreposição existia no eixo X desde sempre e não aparecia.
+     Com as telas de PROJETOS/ARQUIVOS/CONFIGURAÇÕES a coluna ficou alta, cobriu os botões e
+     travou a navegação: dava para abrir uma tela e não para trocar de tela. */
+  left: 200px;
+  width: 300px;
+  /* Em tela baixa a lista transbordaria para fora do topo; rolar é melhor que cortar. */
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+/* ---------- feed de atividade ---------- */
+
+.hud-feed {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hud-feed button {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 6px;
+  text-align: left;
+  color: var(--ink);
+  background: transparent;
+  border: none;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.hud-feed button:hover {
+  background: rgba(34, 211, 238, 0.08);
+}
+
+.hud-feed-icon {
+  display: flex;
+  color: var(--cyan);
+  opacity: 0.8;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.hud-feed-icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.hud-feed-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.hud-feed-label {
+  font-size: 10.5px;
+  line-height: 1.35;
+}
+
+.hud-feed-time {
+  font-size: 9px;
+  color: var(--muted);
+}
+
+/* ---------- fluxo de dados ---------- */
+
+.hud-flow {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hud-flow button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 7px 6px;
+  color: var(--ink);
+  background: transparent;
+  border: none;
+  border-radius: 3px;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.hud-flow button:hover {
+  background: rgba(34, 211, 238, 0.07);
+}
+
+.hud-flow-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--cyan);
+  box-shadow: 0 0 7px var(--cyan);
+}
+
+.hud-flow-dot[data-accent='amber'] {
+  background: var(--amber);
+  box-shadow: 0 0 7px var(--amber);
+}
+
+.hud-flow-name {
+  flex: 1;
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-align: left;
+}
+
+.hud-flow-rate {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+/* Barra proporcional no rodapé da linha, sem empurrar o layout. */
+.hud-flow-bar {
+  position: absolute;
+  left: 6px;
+  bottom: 2px;
+  height: 1px;
+  background: var(--cyan);
+  opacity: 0.25;
+}
+
+.hud-flow-bar[data-accent='amber'] {
+  background: var(--amber);
+}
+
+/* ---------- legenda ---------- */
+
+.hud-legend ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.hud-legend li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 9.5px;
+  letter-spacing: 0.13em;
+  color: var(--muted);
+}
+
+.hud-legend-swatch {
+  width: 16px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
+.hud-swatch-city {
+  border: 1px solid var(--cyan);
+  border-radius: 2px;
+  background: rgba(34, 211, 238, 0.14);
+}
+
+.hud-swatch-building {
+  width: 8px;
+  height: 14px;
+  border: 1px solid var(--cyan);
+  background: rgba(34, 211, 238, 0.08);
+  margin: 0 4px;
+}
+
+.hud-swatch-active {
+  height: 0;
+  border-top: 2px solid var(--amber);
+  box-shadow: 0 0 6px var(--amber);
+}
+
+.hud-swatch-idle {
+  height: 0;
+  border-top: 1.5px dashed var(--faint);
+}
+
+/* Amostra de classe: laje chapada, não contorno aceso — a forma já diz que é MATÉRIA e não
+   luz, que é a distinção inteira da Lei X estendida. */
+.hud-swatch-classe {
+  border-radius: 2px;
+  background: var(--classe, var(--muted));
+  opacity: 0.85;
+}
+
+.hud-legend-sub {
+  margin: 12px 0 8px;
+  font-family: var(--mono);
+  font-size: 8px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  color: var(--faint);
+}
+
+.hud-legend-corpo > .hud-legend-sub:first-child { margin-top: 2px; }
+
+.hud-legend-count {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  color: var(--faint);
+}
+
+.hud-legend-nota {
+  margin: 10px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--edge);
+  font-size: 8.5px;
+  letter-spacing: 0.08em;
+  color: var(--faint);
+}
+
+/* ---------- recursos ---------- */
+
+.hud-gauges {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.hud-gauge {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 9px;
+  border: 1px solid rgba(34, 211, 238, 0.12);
+  border-radius: 3px;
+}
+
+.hud-gauge-label {
+  font-size: 8.5px;
+  letter-spacing: 0.18em;
+  color: var(--muted);
+}
+
+.hud-gauge-value {
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.hud-gauge-track {
+  height: 3px;
+  background: rgba(34, 211, 238, 0.1);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.hud-gauge-fill {
+  display: block;
+  height: 100%;
+  background: var(--cyan);
+  box-shadow: 0 0 8px var(--cyan);
+}
+
+.hud-gauge-fill[data-hot='true'] {
+  background: var(--amber);
+  box-shadow: 0 0 8px var(--amber);
+}
+
+/* ---------- conexão ativa ---------- */
+
+.hud-connection {
+  position: absolute;
+  left: 50%;
+  bottom: 132px;
+  transform: translateX(-50%);
+  width: 224px;
+}
+
+.hud-connection-pair {
+  margin: 0 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+}
+
+.hud-connection-arrow {
+  color: var(--amber);
+}
+
+.hud-connection-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 6px;
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  color: var(--muted);
+}
+
+.hud-connection-meta strong {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--amber);
+}
+
+/* ---------- inspeção de prédio ---------- */
+
+.hud-inspect {
+  width: 100%;
+}
+
+.hud-inspect-name {
+  margin: 0 0 12px;
+  font-size: 15px;
+  letter-spacing: 0.06em;
+}
+
+.hud-inspect-rows {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hud-inspect-rows > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.hud-inspect-rows dt {
+  flex-shrink: 0;
+  font-size: 8.5px;
+  letter-spacing: 0.18em;
+  color: var(--muted);
+}
+
+.hud-inspect-rows dd {
+  margin: 0;
+  font-size: 10.5px;
+  text-align: right;
+}
+
+/* Caminho de arquivo é longo por natureza: quebra em vez de estourar o painel. */
+.hud-inspect-path {
+  font-size: 9.5px;
+  color: var(--muted);
+  word-break: break-all;
+}
+
+/* ---------- controles inferiores ---------- */
+
+.hud-controls {
+  position: absolute;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.hud-control-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  background: var(--glass);
+  border: 1px solid var(--edge);
+  border-radius: 22px;
+  backdrop-filter: blur(10px);
+}
+
+.hud-arrow {
+  width: 30px;
+  height: 30px;
+  font-size: 17px;
+  line-height: 1;
+  color: var(--muted);
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.hud-arrow:hover {
+  color: var(--cyan);
+  background: rgba(34, 211, 238, 0.1);
+}
+
+.hud-home {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  color: var(--cyan);
+  background: rgba(34, 211, 238, 0.08);
+  border: 1px solid var(--edge-hot);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.hud-home:hover {
+  background: rgba(34, 211, 238, 0.18);
+  box-shadow: 0 0 18px rgba(34, 211, 238, 0.3);
+}
+
+.hud-hint {
+  margin: 0;
+  text-align: center;
+  font-size: 8.5px;
+  line-height: 1.7;
+  letter-spacing: 0.22em;
+  color: var(--muted);
+}
+
+/* ---------- card ancorado à cidade ---------- */
+
+/* Wrapper do drei/Html. O card em si posiciona a partir do centro da âncora. */
+.hud-anchor {
+  pointer-events: none;
+}
+
+.hud-city-card {
+  width: 178px;
+  padding: 10px 12px;
+  font-family: var(--mono);
+  background: var(--glass-solid);
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 0 22px rgba(34, 211, 238, 0.1);
+  transition: opacity 160ms ease, border-color 160ms ease;
+}
+
+.hud-city-card[data-accent='amber'] {
+  border-color: rgba(255, 140, 26, 0.4);
+  box-shadow: 0 0 22px rgba(255, 140, 26, 0.12);
+}
+
+.hud-city-card[data-selected='true'] {
+  border-color: var(--edge-hot);
+  box-shadow: 0 0 30px rgba(34, 211, 238, 0.24);
+}
+
+/* Cards de cidades não selecionadas recuam mas nunca somem: a topologia do trabalho tem que
+   continuar legível durante o foco (Lei II). */
+.hud-city-card[data-dimmed='true'] {
+  opacity: 0.4;
+}
+
+.hud-city-card-head {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+  margin-bottom: 9px;
+}
+
+.hud-city-card-head strong {
+  font-weight: 500;
+  font-size: 12px;
+  color: var(--ink);
+}
+
+.hud-city-card-rows {
+  margin: 0 0 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.hud-city-card-rows > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.hud-city-card-rows dt {
+  font-size: 8.5px;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+}
+
+.hud-city-card-rows dd {
+  margin: 0;
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  color: var(--green);
+}
+
+.hud-city-card-rows dd[data-status='EM ANDAMENTO'] {
+  color: var(--amber);
+}
+
+.hud-city-card-rows dd[data-status='ARQUIVADO'],
+.hud-city-card-rows dd[data-status='OCIOSO'] {
+  color: var(--muted);
+}
+
+.hud-city-card-open {
+  padding: 4px 10px;
+  font-size: 8.5px;
+  letter-spacing: 0.18em;
+  color: var(--ink);
+  background: rgba(34, 211, 238, 0.07);
+  border: 1px solid var(--edge);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.hud-city-card-open:hover,
+.hud-city-card-open[data-hover='true'] {
+  color: var(--cyan);
+  border-color: var(--edge-hot);
+  background: rgba(34, 211, 238, 0.15);
+}
+
+.hud-flow-more {
+  margin: 9px 0 0;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+
+/* ---------- indexação de disco ---------- */
+
+.hud-index {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-left: 16px;
+  padding: 6px 11px;
+  color: var(--muted);
+  background: var(--glass);
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  text-align: left;
+}
+
+button.hud-index:hover {
+  color: var(--ink);
+  border-color: var(--edge-hot);
+  box-shadow: 0 0 16px rgba(34, 211, 238, 0.12);
+}
+
+.hud-index-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.hud-index-text strong {
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  color: var(--ink);
+  /* Nome de pasta pode ser enorme; corta em vez de empurrar a busca para fora do centro. */
+  max-width: 168px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hud-index-text em {
+  font-size: 8.5px;
+  font-style: normal;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  max-width: 168px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hud-index-live {
+  border-color: rgba(74, 222, 128, 0.35);
+}
+
+.hud-index-live strong {
+  color: var(--green);
+}
+
+.hud-index-busy {
+  border-color: var(--edge-hot);
+  cursor: default;
+}
+
+.hud-index-error {
+  border-color: rgba(244, 63, 94, 0.45);
+}
+
+.hud-index-error strong {
+  color: var(--red);
+}
+
+.hud-index-off {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Pulso de leitura: movimento contínuo sem barra de progresso, porque não existe total
+   conhecido durante a varredura. Anima só opacidade/escala — nada que force layout. */
+.hud-index-pulse {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 10px var(--cyan);
+  animation: hud-pulse 1.1s ease-in-out infinite;
+}
+
+@keyframes hud-pulse {
+  0%, 100% { opacity: 0.35; transform: scale(0.7); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+.hud-index-reset {
+  padding: 2px 6px;
+  font-size: 10px;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.hud-index-reset:hover {
+  color: var(--red);
+  border-color: rgba(244, 63, 94, 0.4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hud-index-pulse { animation: none; opacity: 0.9; }
+}
+
+.hud-swatch-folder {
+  width: 12px;
+  height: 14px;
+  border: 1px dashed var(--cyan);
+  background: rgba(34, 211, 238, 0.05);
+  margin: 0 2px;
+}
+
+.hud-swatch-andamento {
+  border: 1px solid var(--amber);
+  border-radius: 2px;
+  background: rgba(255, 140, 26, 0.16);
+}
+
+.hud-swatch-territory {
+  height: 0;
+  border-top: 1px solid var(--cyan-dim);
+  box-shadow: 0 2px 0 -1px var(--cyan-dim);
+}
+
+/* ---------- inspetor de arquivo (ver e mexer) ---------- */
+
+.hud-inspect-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-top: 10px;
+}
+
+.hud-inspect-actions button,
+.hud-inspect-confirm button,
+.hud-settings-reset,
+.hud-inspect-editor-head button {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  padding: 6px 4px;
+  color: var(--ink);
+  background: rgba(34, 211, 238, 0.06);
+  border: 1px solid var(--edge);
+  border-radius: 2px;
+  cursor: pointer;
+  transition: background 120ms, border-color 120ms;
+}
+
+.hud-inspect-actions button:hover,
+.hud-inspect-confirm button:hover,
+.hud-settings-reset:hover,
+.hud-inspect-editor-head button:not(:disabled):hover {
+  background: rgba(34, 211, 238, 0.16);
+  border-color: var(--edge-hot);
+}
+
+/* Vermelho só no destrutivo (Lei X): a cor de perigo perde o sentido se enfeitar. */
+.hud-inspect-danger {
+  color: var(--red) !important;
+  border-color: rgba(244, 63, 94, 0.4) !important;
+  background: rgba(244, 63, 94, 0.07) !important;
+}
+
+.hud-inspect-danger:hover {
+  background: rgba(244, 63, 94, 0.18) !important;
+  border-color: rgba(244, 63, 94, 0.75) !important;
+}
+
+.hud-inspect-editor-head button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.hud-inspect-confirm {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  padding: 6px;
+  background: rgba(244, 63, 94, 0.05);
+  border: 1px solid rgba(244, 63, 94, 0.25);
+  border-radius: 2px;
+  font-size: 10px;
+  color: var(--ink);
+}
+
+.hud-inspect-confirm span {
+  flex: 1;
+}
+
+.hud-inspect-confirm input,
+.hud-browse-search {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 5px 7px;
+  color: var(--ink);
+  background: rgba(4, 10, 17, 0.9);
+  border: 1px solid var(--edge);
+  border-radius: 2px;
+}
+
+.hud-inspect-confirm input:focus,
+.hud-browse-search:focus {
+  outline: none;
+  border-color: var(--edge-hot);
+}
+
+.hud-inspect-note,
+.hud-inspect-error,
+.hud-inspect-ok {
+  margin: 8px 0 0;
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.hud-inspect-note { color: var(--muted); }
+.hud-inspect-error { color: var(--red); }
+.hud-inspect-ok { color: var(--green); }
+
+.hud-inspect-list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  max-height: 200px;
+  overflow-y: auto;
+  font-size: 10px;
+  color: var(--ink);
+}
+
+.hud-inspect-list li {
+  display: flex;
+  gap: 6px;
+  padding: 2px 0;
+}
+
+.hud-inspect-list span[data-kind='folder'] {
+  color: var(--cyan);
+  font-size: 8px;
+}
+
+.hud-inspect-list span[data-kind='file'] {
+  color: var(--faint);
+}
+
+.hud-inspect-editor {
+  margin-top: 10px;
+}
+
+.hud-inspect-editor-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+  font-size: 9px;
+  color: var(--muted);
+}
+
+.hud-inspect-text {
+  width: 100%;
+  height: 240px;
+  resize: vertical;
+  font-family: var(--mono);
+  font-size: 10px;
+  line-height: 1.5;
+  padding: 8px;
+  color: var(--ink);
+  background: rgba(2, 6, 11, 0.95);
+  border: 1px solid var(--edge);
+  border-radius: 2px;
+  white-space: pre;
+  overflow: auto;
+}
+
+.hud-inspect-text:focus {
+  outline: none;
+  border-color: var(--edge-hot);
+}
+
+/* ---------- telas do menu lateral ---------- */
+
+.hud-browse-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hud-browse-close {
+  font-size: 11px;
+  line-height: 1;
+  padding: 2px 6px;
+  color: var(--muted);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.hud-browse-close:hover { color: var(--ink); }
+
+.hud-browse-summary {
+  margin: 2px 0 8px;
+  font-size: 9px;
+  color: var(--muted);
+}
+
+.hud-browse-search { width: 100%; }
+
+.hud-browse-list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.hud-browse-list > li > button {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  padding: 5px 6px;
+  font-family: var(--mono);
+  font-size: 10px;
+  text-align: left;
+  color: var(--ink);
+  background: none;
+  border: none;
+  border-left: 2px solid transparent;
+  cursor: pointer;
+}
+
+.hud-browse-list > li > button:hover:not(:disabled) {
+  background: rgba(34, 211, 238, 0.08);
+  border-left-color: var(--cyan);
+}
+
+.hud-browse-list > li > button:disabled { cursor: default; }
+
+.hud-browse-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hud-browse-detail {
+  flex: none;
+  font-size: 9px;
+  color: var(--muted);
+}
+
+.hud-browse-empty {
+  padding: 8px 6px;
+  font-size: 9px;
+  color: var(--faint);
+}
+
+/* ---------- configurações ---------- */
+
+.hud-settings-group { margin-top: 12px; }
+
+.hud-settings-group h4 {
+  margin: 0 0 6px;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: var(--cyan);
+  font-weight: 500;
+}
+
+.hud-settings-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 5px 0;
+  font-size: 10px;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.hud-settings-row input { margin-top: 2px; accent-color: var(--cyan); }
+
+.hud-settings-row em {
+  display: block;
+  margin-top: 1px;
+  font-style: normal;
+  font-size: 9px;
+  color: var(--muted);
+}
+
+.hud-settings-note {
+  margin: 0;
+  font-size: 9px;
+  color: var(--muted);
+}
+
+.hud-settings-reset { width: 100%; margin-top: 14px; }
+
+.hud-inspect-confirm select {
+  flex: none;
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 4px;
+  color: var(--ink);
+  background: rgba(4, 10, 17, 0.9);
+  border: 1px solid var(--edge);
+  border-radius: 2px;
+}
+
+/* ---------- vinheta ---------- */
+
+/* Escurecimento nas bordas da tela.
+   Nasceu de uma necessidade prática: quando o chão passou a preencher a tela inteira, a malha
+   luminosa foi parar atrás da barra lateral e dos painéis, e o texto do menu ficou ilegível
+   (Lei III — nenhum efeito pode comprometer a leitura). De quebra dá o que faltava de
+   profundidade: o centro é o assunto, a periferia recua. */
+.hud-root::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* Sem z-index negativo: com `-1` o pseudo-elemento caía ATRÁS do canvas e não pintava nada.
+     Sem z-index ele pinta acima do canvas e abaixo dos filhos do HUD, que é o que se quer. */
+  background:
+    radial-gradient(
+      130% 100% at 50% 45%,
+      transparent 42%,
+      rgba(4, 7, 12, 0.55) 78%,
+      rgba(4, 7, 12, 0.86) 100%
+    );
+}
+
+/* A faixa da barra lateral pede mais que a vinheta: ali o texto é pequeno e fica sobre a
+   malha mais densa. */
+.hud-sidebar::before {
+  content: '';
+  position: absolute;
+  inset: -18px -26px;
+  pointer-events: none;
+  background: radial-gradient(
+    78% 60% at 28% 50%,
+    rgba(4, 7, 12, 0.93) 0%,
+    rgba(4, 7, 12, 0.7) 58%,
+    transparent 100%
+  );
+}
+
+/* Rótulo pequeno sobre malha luminosa é o pior caso de leitura da tela (Lei III). A sombra
+   dura de 1px separa a letra do fundo sem clarear o texto nem pedir uma caixa opaca. */
+.hud-nav-label,
+.hud-controls .hud-hint {
+  text-shadow: 0 1px 2px rgba(4, 7, 12, 0.95), 0 0 6px rgba(4, 7, 12, 0.8);
+}
+
+/* ---------- explorador (sessão de pastas) ---------- */
+
+/* Ocupa a faixa central inteira: é uma SESSÃO, não um painel. Deixa de fora a barra lateral
+   (para trocar de seção sem fechar) e a coluna direita (que continua informando o mundo). */
+.explorer {
+  position: absolute;
+  top: 84px;
+  bottom: 22px;
+  left: 200px;
+  right: 268px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 14px 16px;
+  background: rgba(4, 10, 17, 0.93);
+  border: 1px solid var(--edge);
+  border-radius: 5px;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 0 40px rgba(34, 211, 238, 0.08), inset 0 0 40px rgba(34, 211, 238, 0.02);
+  pointer-events: auto;
+  /* Acima das fichas ancoradas na cena.
+     As fichas são DOM posicionado pelo drei com z-index até 20; sem um valor maior aqui, o
+     card de um projeto atravessava a sessão de pastas e cobria a barra de caminho — z-index
+     explícito vence ordem de DOM, então "estar depois no HTML" não bastava. */
+  z-index: 30;
+}
+
+.explorer-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 11px;
+  border-bottom: 1px solid var(--edge);
+  flex: none;
+}
+
+.explorer-head h2 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  color: var(--cyan);
+}
+
+.explorer-sub {
+  flex: 1;
+  font-size: 9.5px;
+  color: var(--muted);
+}
+
+.explorer-close {
+  flex: none;
+  padding: 3px 8px;
+  font-size: 12px;
+  color: var(--muted);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.explorer-close:hover { color: var(--ink); }
+
+.explorer-nav {
+  display: flex;
+  gap: 3px;
+  flex: none;
+}
+
+.explorer-nav button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 24px;
+  color: var(--ink);
+  background: rgba(34, 211, 238, 0.06);
+  border: 1px solid var(--edge);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.explorer-nav button:hover:not(:disabled) {
+  background: rgba(34, 211, 238, 0.16);
+  border-color: var(--edge-hot);
+}
+
+.explorer-nav button:disabled { color: var(--faint); cursor: default; }
+
+/* Migalhas rolam na horizontal: caminho longo não pode empurrar o botão de fechar da tela. */
+.explorer-migalhas {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  white-space: nowrap;
+}
+
+.explorer-migalhas button {
+  flex: none;
+  padding: 3px 6px;
+  font-size: 10px;
+  color: var(--cyan);
+  background: none;
+  border: none;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.explorer-migalhas button:not(:disabled):hover { background: rgba(34, 211, 238, 0.12); }
+.explorer-migalhas button:disabled { color: var(--ink); cursor: default; }
+.explorer-migalhas button + button::before { content: '/'; margin-right: 6px; color: var(--faint); }
+
+/* Barra de endereço (Ctrl+L). Ocupa a mesma faixa das migalhas para o campo nascer exatamente
+   onde o caminho estava — trocar de lugar faria o olho perder a referência. */
+.explorer-endereco { flex: 1; min-width: 0; display: flex; }
+
+.explorer-endereco input {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 8px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--ink);
+  background: rgba(4, 12, 20, 0.9);
+  border: 1px solid var(--edge-hot);
+  border-radius: 3px;
+}
+
+.explorer-endereco input:focus { outline: none; }
+
+.explorer-barra {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0;
+  flex: none;
+}
+
+.explorer-busca,
+.explorer-barra select,
+.explorer-linha-acao input,
+.explorer-linha-acao select,
+.explorer-renome input {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  padding: 5px 8px;
+  color: var(--ink);
+  background: rgba(2, 6, 11, 0.9);
+  border: 1px solid var(--edge);
+  border-radius: 3px;
+}
+
+.explorer-busca { flex: 1; min-width: 0; }
+.explorer-busca:focus,
+.explorer-barra select:focus { outline: none; border-color: var(--edge-hot); }
+
+.explorer-barra button,
+.explorer-linha-acao button {
+  padding: 5px 10px;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  color: var(--ink);
+  background: rgba(34, 211, 238, 0.08);
+  border: 1px solid var(--edge);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.explorer-barra button:hover,
+.explorer-linha-acao button:hover {
+  background: rgba(34, 211, 238, 0.18);
+  border-color: var(--edge-hot);
+}
+
+.explorer-contagem { flex: none; font-size: 9px; color: var(--muted); }
+
+.explorer-linha-acao {
+  display: flex;
+  gap: 6px;
+  padding: 8px;
+  margin-bottom: 8px;
+  background: rgba(34, 211, 238, 0.05);
+  border: 1px solid var(--edge);
+  border-radius: 3px;
+  flex: none;
+}
+
+.explorer-linha-acao input { flex: 1; min-width: 0; }
+
+.explorer-nota { margin: 6px 0; font-size: 10px; color: var(--muted); }
+.explorer-erro { margin: 6px 0; font-size: 10px; color: var(--red); }
+.explorer-ok { margin: 6px 0; font-size: 10px; color: var(--green); }
+
+/* ---------- lista de arquivos ---------- */
+
+.explorer-lista {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.explorer-cabecalho,
+.explorer-item {
+  display: grid;
+  /* 5 colunas: ícone · nome · classe · modificado · tamanho. A coluna MODIFICADO entrou nesta
+     sessão — é por ela que quase toda busca real começa ("o que eu mexi ontem?"), e faltava. */
+  grid-template-columns: 22px 1fr 84px 88px 84px;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 8px;
+}
+
+.explorer-cabecalho {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: rgba(4, 10, 17, 0.97);
+  border-bottom: 1px solid var(--edge);
+  font-size: 8.5px;
+  letter-spacing: 0.18em;
+  color: var(--muted);
+}
+
+.explorer-item {
+  /* A faixa da esquerda é o canal MATÉRIA (Lei X estendida): diz O QUE o item é, de relance,
+     sem consumir uma coluna. A seleção é canal LUZ e vence — por ser transitória. */
+  border-left: 2px solid var(--classe, transparent);
+  border-radius: 2px;
+  cursor: default;
+  font-size: 11px;
+}
+
+.explorer-item:hover { background: rgba(34, 211, 238, 0.06); }
+
+.explorer-item[data-selecionado='true'] {
+  background: rgba(34, 211, 238, 0.13);
+  border-left-color: var(--cyan);
+}
+
+/* Oculto/sistema não some da lista quando pedido — fica recuado. Esconder de vez seria mentir
+   sobre o disco (Lei I); mostrar igual seria enterrar o que importa. */
+.explorer-item[data-oculto] { opacity: 0.55; font-style: italic; }
+
+.explorer-item:focus-visible {
+  outline: 1px solid var(--edge-hot);
+  outline-offset: -1px;
+}
+
+.explorer-icone { display: flex; color: var(--muted); }
+.explorer-item[data-tipo='folder'] .explorer-icone { color: var(--cyan); }
+
+.explorer-nome {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.explorer-tipo,
+.explorer-data,
+.explorer-tamanho { font-size: 9.5px; color: var(--muted); }
+
+/* A coluna TIPO carrega a cor da classe: é o mesmo dado da faixa, escrito. Redundância
+   deliberada — a faixa se lê de longe, o texto se confere de perto. */
+.explorer-tipo { color: var(--classe, var(--muted)); opacity: 0.92; }
+.explorer-data { font-variant-numeric: tabular-nums; }
+.explorer-tamanho { font-variant-numeric: tabular-nums; text-align: right; }
+
+/* Selos no fim do nome: protegido, atalho, somente leitura. Pequenos de propósito — são
+   ressalvas, não o assunto. */
+.explorer-selo {
+  margin-left: 6px;
+  font-size: 9px;
+  font-style: normal;
+  opacity: 0.75;
+}
+
+.explorer-renome { grid-column: 2; }
+.explorer-renome input { width: 100%; }
+
+/* As ações ocupam a linha inteira abaixo do item selecionado — espremidas na mesma linha,
+   comeriam o nome do arquivo, que é a informação principal. */
+.explorer-acoes {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 5px;
+  padding-top: 6px;
+}
+
+.explorer-acoes button {
+  padding: 4px 9px;
+  font-family: var(--mono);
+  font-size: 8.5px;
+  letter-spacing: 0.1em;
+  color: var(--ink);
+  background: rgba(34, 211, 238, 0.08);
+  border: 1px solid var(--edge);
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.explorer-acoes button:hover { background: rgba(34, 211, 238, 0.2); }
+
+.explorer-perigo {
+  color: var(--red) !important;
+  border-color: rgba(244, 63, 94, 0.4) !important;
+  background: rgba(244, 63, 94, 0.08) !important;
+}
+
+.explorer-perigo:hover { background: rgba(244, 63, 94, 0.2) !important; }
+
+/* ---------- grade de projetos ---------- */
+
+.explorer-projetos {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 8px;
+  padding-top: 10px;
+  align-content: start;
+}
+
+/* A ficha deixou de ser um botão só: agora abriga o alvo de abrir E a estrela de fixar.
+   Botão dentro de botão é HTML inválido e o clique interno vaza para o de fora — favoritar
+   abriria o projeto. Por isso os dois são irmãos, e o container é uma div. */
+.explorer-projeto {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  color: var(--ink);
+  background: rgba(34, 211, 238, 0.04);
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+}
+
+.explorer-projeto:hover {
+  background: rgba(34, 211, 238, 0.12);
+  border-color: var(--edge-hot);
+}
+
+.explorer-projeto-alvo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  padding: 12px 10px 11px;
+  text-align: left;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.explorer-projeto svg { color: var(--classe, var(--cyan)); flex: none; }
+
+/* Barra de classe no topo da ficha: com 80 projetos indexados, é o que separa os seus dos
+   do sistema antes de qualquer leitura. */
+.explorer-projeto[data-classe]::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: var(--classe);
+}
+
+/* Fixado e recente ganham a borda acesa: são as fichas que a pessoa procura primeiro. */
+.explorer-projeto[data-atalho='true'] {
+  background: rgba(34, 211, 238, 0.09);
+  border-color: color-mix(in srgb, var(--classe, var(--cyan)) 45%, transparent);
+}
+
+.explorer-projeto-topo {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-width: 0;
+}
+
+.explorer-projeto-nome {
+  flex: 1;
+  font-size: 11.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+/* O caminho é o que distingue dois projetos de mesmo nome em discos diferentes. Cortado
+   pelo MEIO no TypeScript, não aqui: `text-overflow` apagaria justamente o fim, que é a
+   parte que identifica a pasta. */
+.explorer-projeto-caminho {
+  font-family: var(--mono);
+  font-size: 8.5px;
+  color: var(--faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.explorer-projeto-info {
+  font-size: 9px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.explorer-projeto-info i { margin: 0 5px; font-style: normal; color: var(--faint); }
+
+.explorer-fixar {
+  flex: none;
+  align-self: flex-start;
+  padding: 9px 8px 4px 2px;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--faint);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.explorer-fixar:hover { color: var(--ink); }
+.explorer-fixar[data-ativo='true'] { color: var(--amber); }
+
+/* Volume continua sendo um botão simples — não há o que fixar num disco. */
+.explorer-volume {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.explorer-uso {
+  display: block;
+  width: 100%;
+  height: 3px;
+  background: rgba(34, 211, 238, 0.12);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.explorer-uso i { display: block; height: 100%; background: var(--cyan); }
+
+/* Cabeçalho de grupo atravessa a grade inteira; sem isto ele viraria mais uma célula. */
+.explorer-projetos > .explorer-grupo {
+  grid-column: 1 / -1;
+  margin: 14px 0 0;
+}
+
+.explorer-projetos > .explorer-grupo:first-child { margin-top: 2px; }
+
+.explorer-grupo-atalho { color: var(--cyan); border-bottom-color: var(--edge); }
+
+/* ---------- controles de organização ---------- */
+
+.explorer-organizar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  flex-wrap: wrap;
+  padding: 8px 0 0;
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.18em;
+  color: var(--faint);
+}
+
+.explorer-organizar-sep { margin-left: 10px; }
+
+.explorer-organizar button {
+  padding: 3px 9px;
+  font-family: var(--mono);
+  font-size: 8.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: none;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.explorer-organizar button:hover { color: var(--ink); border-color: var(--edge-hot); }
+
+.explorer-organizar button[data-ativo='true'] {
+  color: var(--ink);
+  border-color: var(--edge-hot);
+  background: rgba(34, 211, 238, 0.16);
+}
+
+.explorer-organizar select {
+  padding: 3px 6px;
+  font-family: var(--mono);
+  font-size: 8.5px;
+  color: var(--ink);
+  background: rgba(34, 211, 238, 0.06);
+  border: 1px solid var(--edge);
+  border-radius: 3px;
+}
+
+.explorer-classe-tag {
+  font-size: 8px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--classe, var(--muted));
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  padding: 1px 5px;
+  opacity: 0.85;
+}
+
+/* ---------- classe: chips, grupos e a paleta ---------- */
+
+/* As cores vêm de `domain/cityColors.ts` e são injetadas em `--cls-*` no boot (ver
+   `aplicarVariaveisDeClasse`). Não repita valor hexadecimal aqui: a cena 3D e o DOM têm que
+   sair do MESMO lugar, senão a legenda e o mapa divergem sem ninguém perceber. */
+[data-classe='trabalho']    { --classe: var(--cls-trabalho); }
+[data-classe='pessoal']     { --classe: var(--cls-pessoal); }
+[data-classe='comum']       { --classe: var(--cls-comum); }
+[data-classe='programa']    { --classe: var(--cls-programa); }
+[data-classe='sistema']     { --classe: var(--cls-sistema); }
+[data-classe='descartavel'] { --classe: var(--cls-descartavel); }
+
+.explorer-classes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 8px 0 2px;
+  flex: none;
+}
+
+.explorer-classes button {
+  padding: 3px 9px;
+  font-family: var(--mono);
+  font-size: 8.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--classe, var(--muted));
+  background: transparent;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.explorer-classes button b { font-weight: 600; opacity: 0.7; margin-left: 3px; }
+
+.explorer-classes button:hover { border-color: currentColor; }
+
+.explorer-classes button[data-ativo='true'] {
+  border-color: currentColor;
+  /* `color-mix` faz o preenchimento herdar a cor da classe sem uma regra por classe. */
+  background: color-mix(in srgb, currentColor 18%, transparent);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--classe, var(--edge-hot));
+}
+
+.explorer-grupo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 3px;
+  padding: 0 8px 3px;
+  font-family: var(--mono);
+  font-size: 8.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-weight: 500;
+  color: var(--classe, var(--muted));
+  border-bottom: 1px solid color-mix(in srgb, var(--classe, var(--edge)) 30%, transparent);
+}
+
+.explorer-grupo span { color: var(--faint); letter-spacing: 0.08em; }
+
+/* Primeiro grupo colado no cabeçalho da tabela ficava apertado; os seguintes precisam do ar. */
+.explorer-bloco:first-child .explorer-grupo { margin-top: 4px; }
+
+.explorer-barra button[data-ativo='true'] {
+  border-color: var(--edge-hot);
+  background: rgba(34, 211, 238, 0.18);
+}
+
+.explorer-confirma {
+  align-self: center;
+  font-size: 9px;
+  color: var(--amber);
+  margin-right: 2px;
+}
+
+.explorer-mais {
+  display: block;
+  width: 100%;
+  margin: 10px 0 4px;
+  padding: 8px;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+  background: rgba(34, 211, 238, 0.05);
+  border: 1px dashed var(--edge);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.explorer-mais:hover { color: var(--ink); border-color: var(--edge-hot); }
+
+/* Classe na ficha da cidade (HUD 3D). */
+.hud-classe { color: var(--classe, var(--ink)); }
+.hud-cadeado { margin-left: 4px; font-size: 8px; opacity: 0.8; }
+
+/* ---------- seleção múltipla, tamanho de pasta e arrastar ---------- */
+
+/* Alvo de soltar: contorno tracejado aceso. Preenchimento sólido esconderia o nome da pasta
+   justamente no instante em que o usuário precisa confirmar que é ela. */
+.explorer-item[data-alvo],
+.explorer-migalhas button[data-alvo] {
+  outline: 1px dashed var(--cyan);
+  outline-offset: -2px;
+  background: rgba(34, 211, 238, 0.16) !important;
+}
+
+.explorer-lote {
+  align-self: center;
+  margin-right: 4px;
+  font-family: var(--mono);
+  font-size: 8.5px;
+  letter-spacing: 0.12em;
+  color: var(--cyan);
+}
+
+.explorer-acoes button:disabled {
+  color: var(--faint) !important;
+  cursor: default;
+  opacity: 0.6;
+}
+
+.explorer-medindo { font-style: italic; color: var(--faint); font-size: 9px; }
+
+.explorer-medir {
+  padding: 1px 6px;
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  color: var(--faint);
+  background: none;
+  border: 1px solid var(--edge);
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.explorer-medir:hover { color: var(--ink); border-color: var(--edge-hot); }
+
+/* ---------- estado do host e resultados de busca ---------- */
+
+.hud-caiu { color: var(--red); }
+.hud-caiu .hud-dot { background: var(--red); box-shadow: 0 0 6px var(--red); }
+.hud-lendo { color: var(--amber); }
+.hud-lendo .hud-dot { background: var(--amber); box-shadow: 0 0 6px var(--amber); }
+.hud-sem-host { color: var(--muted); }
+.hud-sem-host .hud-dot { background: var(--muted); box-shadow: none; }
+
+.hud-results li { display: flex; align-items: stretch; gap: 4px; }
+.hud-results li > button:first-child { flex: 1; min-width: 0; }
+
+.hud-result-path {
+  display: block;
+  font-family: var(--mono);
+  font-size: 8px;
+  color: var(--faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hud-result-abrir {
+  flex: none;
+  align-self: center;
+  padding: 4px 8px;
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  color: var(--cyan);
+  background: rgba(34, 211, 238, 0.08);
+  border: 1px solid var(--edge);
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.hud-result-abrir:hover { background: rgba(34, 211, 238, 0.22); border-color: var(--edge-hot); }
+
+.hud-feed-vazio {
+  padding: 8px 2px;
+  font-size: 9.5px;
+  color: var(--faint);
+  list-style: none;
+}
+
+/* Expandido, o feed toma o espaço das outras listas em vez de rolar dentro de 5 linhas. */
+.hud-activity[data-expandido='true'] { flex-shrink: 0; }
+
+.hud-city-card-acoes { display: flex; gap: 5px; align-items: stretch; }
+.hud-city-card-acoes .hud-city-card-open { flex: 1; }
+
+.hud-city-card-term {
+  flex: none;
+  padding: 0 8px;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--cyan);
+  background: rgba(34, 211, 238, 0.08);
+  border: 1px solid var(--edge);
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.hud-city-card-term:hover { background: rgba(34, 211, 238, 0.24); border-color: var(--edge-hot); }
+
+/* ---------- terminal ---------- */
+
+/* Divide a altura com a lista em vez de flutuar por cima: um painel sobreposto esconderia
+   justamente os arquivos que o comando acabou de mexer. `min-height: 0` porque item de flex
+   se recusa a encolher abaixo do conteúdo — sem isso a saída empurra a lista para fora. */
+.terminal {
+  flex: 0 0 38%;
+  min-height: 140px;
+  display: flex;
+  flex-direction: column;
+  margin-top: 8px;
+  border-top: 1px solid var(--edge-hot);
+  background: rgba(2, 7, 12, 0.82);
+  border-radius: 3px 3px 0 0;
+}
+
+.terminal-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--edge);
+}
+
+.terminal-titulo {
+  font-family: var(--mono);
+  font-size: 8.5px;
+  letter-spacing: 0.2em;
+  color: var(--cyan);
+}
+
+.terminal-cwd {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.terminal-head select,
+.terminal-head button {
+  flex: none;
+  padding: 3px 8px;
+  font-family: var(--mono);
+  font-size: 8.5px;
+  letter-spacing: 0.1em;
+  color: var(--ink);
+  background: rgba(34, 211, 238, 0.07);
+  border: 1px solid var(--edge);
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.terminal-head button:hover:not(:disabled) {
+  background: rgba(34, 211, 238, 0.18);
+  border-color: var(--edge-hot);
+}
+
+.terminal-head button:disabled { color: var(--faint); cursor: default; }
+
+/* Parar é a única ação urgente aqui: enquanto um comando roda, é o que a pessoa procura. */
+.terminal-parar {
+  color: var(--amber) !important;
+  border-color: var(--amber) !important;
+  background: rgba(255, 140, 26, 0.12) !important;
+}
+.terminal-parar:hover { background: rgba(255, 140, 26, 0.25) !important; }
+
+.terminal-fechar { padding: 3px 7px !important; }
+
+.terminal-saida {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding: 8px;
+}
+
+.terminal-linha {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.5;
+  /* `pre-wrap` + `break-word`: saída de comando tem indentação que significa alguma coisa,
+     e caminho longo não pode criar rolagem horizontal no painel inteiro. */
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  color: var(--ink);
+}
+
+/* Caminho impresso pelo comando: clicável, e sublinhado pontilhado para não competir com a
+   leitura da saída. Botão e não link porque não navega o documento — navega o app. */
+.terminal-caminho {
+  font: inherit;
+  color: var(--cyan);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+}
+
+.terminal-caminho:hover { color: var(--ink); text-decoration-style: solid; }
+
+.terminal-linha[data-tipo='comando'] { color: var(--cyan); margin-top: 6px; }
+.terminal-linha[data-tipo='comando'] .terminal-caminho { color: inherit; }
+.terminal-linha[data-tipo='nota'] { color: var(--faint); font-size: 10px; }
+.terminal-linha[data-tipo='erro'] { color: var(--red); }
+
+.terminal-entrada {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+  padding: 6px 8px;
+  border-top: 1px solid var(--edge);
+}
+
+.terminal-sinal { font-family: var(--mono); font-size: 12px; color: var(--cyan); }
+
+.terminal-entrada input {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 0;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--ink);
+  background: none;
+  border: none;
+}
+
+.terminal-entrada input:focus { outline: none; }
+.terminal-entrada input::placeholder { color: var(--faint); }
+
+/* Linha de partida: filtrar o que já existe, ou ir direto a um caminho. */
+.explorer-partida {
+  display: flex;
+  gap: 8px;
+  flex: none;
+  padding-top: 10px;
+}
+
+.explorer-partida > .explorer-busca { flex: 1 1 40%; }
+
+.explorer-ir { flex: 1 1 60%; display: flex; gap: 6px; min-width: 0; }
+
+.explorer-ir input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 9px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--ink);
+  background: rgba(34, 211, 238, 0.05);
+  border: 1px solid var(--edge);
+  border-radius: 3px;
+}
+
+.explorer-ir input:focus { outline: none; border-color: var(--edge-hot); }
+
+.explorer-ir button {
+  flex: none;
+  padding: 6px 14px;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: var(--ink);
+  background: rgba(34, 211, 238, 0.1);
+  border: 1px solid var(--edge);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.explorer-ir button:hover { background: rgba(34, 211, 238, 0.2); border-color: var(--edge-hot); }
+
+/* O campo de filtro é filho DIRETO da sessão na tela de projetos, e `.explorer` é uma coluna
+   flex — ali `flex: 1` (que serve para ocupar a largura dentro da barra de ferramentas) fazia
+   o input esticar na VERTICAL e virar uma caixa de 300px de altura. */
+/* Vale para a linha de partida inteira agora que ela abriga filtro + caminho direto. Sem o
+   `flex: none`, `flex: 1` no input fazia a linha esticar na VERTICAL e virar uma caixa de
+   300px de altura — `flex-grow` numa coluna cresce em altura, não em largura. */
+.explorer > .explorer-partida {
+  flex: none;
+  margin-bottom: 4px;
+}

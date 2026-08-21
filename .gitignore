@@ -1,0 +1,39 @@
+# Dependências e artefatos de build
+node_modules/
+dist/
+target/
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Cache do Vite / TypeScript
+.vite/
+*.tsbuildinfo
+
+# Sistema
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Protótipo web da primeira direção do projeto (Distrito > Prédio > Arquivo).
+# Ficou pelo caminho quando o modelo virou Cidade > Prédio; não vale confundir quem chega.
+prototipo-web/
+
+# A especificação de 37 documentos que originou o projeto é material de TERCEIRO e não é
+# minha para redistribuir. Ficam só os dois que eu escrevi: as Leis (reconstruídas por
+# citação cruzada, ver README) e o plano de melhorias.
+docs/0*.md
+docs/1*.md
+docs/2*.md
+docs/30_*.md
+docs/31_*.md
+docs/32_*.md
+docs/33_*.md
+docs/34_*.md
+docs/36_*.md
+docs/37_*.md
+
+# Capturas que as bancadas cospem a cada rodada. São 27 MB de prova de trabalho interno, não
+# de documentação — os scripts `.ts` que as geram ficam, as imagens não.
+apps/desktop/bancada/*.png
